@@ -6,6 +6,8 @@ namespace Dotclear\Plugin\Discussion;
 
 use Dotclear\App;
 use Dotclear\Database\MetaRecord;
+use Dotclear\Database\Statement\JoinStatement;
+use Dotclear\Database\Statement\SelectStatement;
 use Dotclear\Database\Statement\UpdateStatement;
 use Dotclear\Exception\PreconditionException;
 use Dotclear\Helper\Date;
@@ -29,6 +31,11 @@ class Core
      * @var     array<int, MetaRecord>  $resolvers  The posts/commments resolver stack
      */
     private static array $resolvers = [];
+
+    /**
+     * @var     array<string, int>  $stats  The statistics counters cache
+     */
+    private static array $stats = [];
 
     public static function getCategories(): MetaRecord
     {
@@ -189,17 +196,137 @@ class Core
      */
     public static function getDiscussionCategoriesIds(): array
     {
+        return self::getCategoryIds(self::getRootCategory());
+    }
+
+    /**
+     * Get a category ID and the IDs of its children.
+     *
+     * With 0, get all categories IDs.
+     *
+     * @return  array<int, int>
+     */
+    public static function getCategoryIds(int $cat_id): array
+    {
         $ids = [];
-        $rs  = App::blog()->getCategories(['start' => self::getRootCategory()]);
+        $rs  = App::blog()->getCategories(['start' => $cat_id]);
         while ($rs->fetch()) {
             $ids[] = $rs->intField('cat_id');
         }
 
-        if (self::hasRootCategory() && !in_array(self::getRootCategory(), $ids, true)) {
-            $ids[] = self::getRootCategory();
+        if ($cat_id !== 0 && !in_array($cat_id, $ids, true)) {
+            $ids[] = $cat_id;
         }
 
         return $ids;
+    }
+
+    /**
+     * Get the category used to count statistics.
+     *
+     * The given category if it is a discussions category (or the root category),
+     * else the root category (0 if discussions are not limited to a category).
+     */
+    public static function getStatsCategory(mixed $cat_id): int
+    {
+        $cat_id = is_numeric($cat_id) ? (int) $cat_id : 0;
+
+        return $cat_id !== 0 && (self::isRootCategory($cat_id) || self::isDiscussionCategory($cat_id)) ? $cat_id : self::getRootCategory();
+    }
+
+    /**
+     * Count published discussions of a category and its children.
+     *
+     * @param   mixed   $cat_id     The category ID, see self::getStatsCategory()
+     */
+    public static function countEntries(mixed $cat_id = null): int
+    {
+        $cat_id = self::getStatsCategory($cat_id);
+        $key    = 'entries' . $cat_id;
+        if (!isset(self::$stats[$key])) {
+            $params = [];
+            if ($cat_id !== 0) {
+                $params['cat_id'] = $cat_id . '?sub';
+            }
+
+            self::$stats[$key] = (int) App::blog()->getPosts($params, true)->intField(0);
+        }
+
+        return self::$stats[$key];
+    }
+
+    /**
+     * Count published comments (without trackbacks) of a category and its children.
+     *
+     * @param   mixed   $cat_id     The category ID, see self::getStatsCategory()
+     */
+    public static function countComments(mixed $cat_id = null): int
+    {
+        $cat_id = self::getStatsCategory($cat_id);
+        $key    = 'comments' . $cat_id;
+        if (!isset(self::$stats[$key])) {
+            $params = self::getCommentsParams($cat_id);
+
+            self::$stats[$key] = (int) App::blog()->getComments($params, true)->intField(0);
+        }
+
+        return self::$stats[$key];
+    }
+
+    /**
+     * Get comments parameters (without trackbacks) for a category and its children.
+     *
+     * @return  array<string, mixed>
+     */
+    public static function getCommentsParams(int $cat_id): array
+    {
+        $params = [
+            'post_type'         => 'post',
+            'comment_trackback' => 0,
+        ];
+        if ($cat_id !== 0) {
+            $params['sql'] = 'AND P.cat_id ' . (new SelectStatement())->in(self::getCategoryIds($cat_id), 'int') . ' ';
+        }
+
+        return $params;
+    }
+
+    /**
+     * Count enabled users with discussion permission on the blog.
+     */
+    public static function countUsers(): int
+    {
+        if (isset(self::$stats['users'])) {
+            return self::$stats['users'];
+        }
+
+        $sql = new SelectStatement();
+        $rs  = $sql
+            ->columns([
+                'U.user_id',
+                'P.permissions',
+            ])
+            ->from($sql->as(App::db()->con()->prefix() . App::auth()::USER_TABLE_NAME, 'U'))
+            ->join(
+                (new JoinStatement())
+                    ->from($sql->as(App::db()->con()->prefix() . App::auth()::PERMISSIONS_TABLE_NAME, 'P'))
+                    ->on('U.user_id = P.user_id')
+                    ->statement()
+            )
+            ->where('P.blog_id = ' . $sql->quote(App::blog()->id()))
+            ->and('U.user_status = ' . App::status()->user()::ENABLED)
+            ->select();
+
+        $count = 0;
+        if ($rs instanceof MetaRecord) {
+            while ($rs->fetch()) {
+                if (isset(App::auth()->parsePermissions($rs->strField('permissions', true))[My::id()])) {
+                    ++$count;
+                }
+            }
+        }
+
+        return self::$stats['users'] = $count;
     }
 
     /**

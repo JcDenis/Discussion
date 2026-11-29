@@ -203,6 +203,98 @@ class FrontendTemplate
     }
 
     /**
+     * Get the PHP code of the category used by statistics.
+     *
+     * Current category (in a categories loop or on a category page) and its children,
+     * or the whole discussions with attribute root="1".
+     *
+     * @param   ArrayObject<string, mixed>  $attr       The attributes
+     */
+    private static function statsCategory(ArrayObject $attr): string
+    {
+        return isset($attr['root']) && (bool) $attr['root'] ?
+            'null' :
+            'App::frontend()->context()->categories?->field(\'cat_id\')';
+    }
+
+    /**
+     * Get number of discussions.
+     *
+     * attributes:
+     *
+     *      - root            (1|0)   Count all discussions, not only the current category (and its children)
+     *      - count_only      (1|0)   Display only counter value (default to 1)
+     *      - none, one, more         Texts of the counter (with %d)
+     *      - any filters             See self::getFilters()
+     *
+     * @param   ArrayObject<string, mixed>  $attr       The attributes
+     */
+    public static function DiscussionEntriesCount(ArrayObject $attr): string
+    {
+        return App::frontend()->template()->displayCounter(
+            sprintf(App::frontend()->template()->getFilters($attr), Core::class . '::countEntries(' . self::statsCategory($attr) . ')'),
+            [
+                'none' => 'no discussions',
+                'one'  => 'one discussion',
+                'more' => '%d discussions',
+            ],
+            $attr,
+            true
+        );
+    }
+
+    /**
+     * Get number of discussions comments.
+     *
+     * attributes:
+     *
+     *      - root            (1|0)   Count all comments, not only the current category (and its children)
+     *      - count_only      (1|0)   Display only counter value (default to 1)
+     *      - none, one, more         Texts of the counter (with %d)
+     *      - any filters             See self::getFilters()
+     *
+     * @param   ArrayObject<string, mixed>  $attr       The attributes
+     */
+    public static function DiscussionCommentsCount(ArrayObject $attr): string
+    {
+        return App::frontend()->template()->displayCounter(
+            sprintf(App::frontend()->template()->getFilters($attr), Core::class . '::countComments(' . self::statsCategory($attr) . ')'),
+            [
+                'none' => 'no comments',
+                'one'  => 'one comment',
+                'more' => '%d comments',
+            ],
+            $attr,
+            true
+        );
+    }
+
+    /**
+     * Get number of users allowed to discuss on the blog.
+     *
+     * attributes:
+     *
+     *      - count_only      (1|0)   Display only counter value (default to 1)
+     *      - none, one, more         Texts of the counter (with %d)
+     *      - any filters             See self::getFilters()
+     *
+     * @param   ArrayObject<string, mixed>  $attr       The attributes
+     */
+    public static function DiscussionUsersCount(ArrayObject $attr): string
+    {
+        return App::frontend()->template()->displayCounter(
+            sprintf(App::frontend()->template()->getFilters($attr), Core::class . '::countUsers()'),
+            [
+                'none' => 'no members',
+                'one'  => 'one member',
+                'more' => '%d members',
+            ],
+            $attr,
+            true
+        );
+    }
+
+    /**
      * Get discussions categories comments.
      *
      * @param   ArrayObject<string, mixed>  $attr       The attributes

@@ -53,6 +53,9 @@ class Frontend
             'DiscussionCategoriesCombo'       => FrontendTemplate::DiscussionCategoriesCombo(...),
             'CategoryDescription'             => FrontendTemplate::CategoryDescription(...),
             'DiscussionFeedURL'               => FrontendTemplate::DiscussionFeedURL(...),
+            'DiscussionEntriesCount'          => FrontendTemplate::DiscussionEntriesCount(...),
+            'DiscussionCommentsCount'         => FrontendTemplate::DiscussionCommentsCount(...),
+            'DiscussionUsersCount'            => FrontendTemplate::DiscussionUsersCount(...),
         ]);
         App::behavior()->addBehaviors([
             'initWidgets'                       => Widgets::initWidgets(...),

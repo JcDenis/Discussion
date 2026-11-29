@@ -244,3 +244,21 @@ msgstr "La syntaxe Markdown doit être activée"
 
 msgid "Wikibar must be activated"
 msgstr "La barre wiki doit être activée"
+
+msgid "no discussions"
+msgstr "aucune discussion"
+
+msgid "one discussion"
+msgstr "une discussion"
+
+msgid "%d discussions"
+msgstr "%d discussions"
+
+msgid "no members"
+msgstr "aucun membre"
+
+msgid "one member"
+msgstr "un membre"
+
+msgid "%d members"
+msgstr "%d membres"
