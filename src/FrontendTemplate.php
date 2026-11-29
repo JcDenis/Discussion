@@ -301,7 +301,7 @@ class FrontendTemplate
      */
     public static function DiscussionCategoryComments(ArrayObject $attr, string $content): string
     {
-        $p = '$params[\'cat_id\'] = App::frontend()->context()->categories->cat_id;' .
+        $p = '$params = ' . Core::class . '::getCommentsParams((int) App::frontend()->context()->categories->cat_id);' .
             '$params[\'order\'] = \'comment_dt desc\';';
 
         $lastn = isset($attr['lastn']) && is_numeric($lastn = $attr['lastn']) ? (int) $lastn : 0;
