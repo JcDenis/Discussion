@@ -249,7 +249,7 @@ class Core
                 $params['cat_id'] = $cat_id . '?sub';
             }
 
-            self::$stats[$key] = (int) App::blog()->getPosts($params, true)->intField(0);
+            self::$stats[$key] = App::blog()->getPosts($params, true)->cardinal();
         }
 
         return self::$stats[$key];
@@ -267,7 +267,7 @@ class Core
         if (!isset(self::$stats[$key])) {
             $params = self::getCommentsParams($cat_id);
 
-            self::$stats[$key] = (int) App::blog()->getComments($params, true)->intField(0);
+            self::$stats[$key] = App::blog()->getComments($params, true)->cardinal();
         }
 
         return self::$stats[$key];
