@@ -16,7 +16,8 @@ Ce plugin n'a pas de page d'administration : tout se règle dans les paramètres
 8. [Modifier ses messages](#modifier-ses-messages)
 9. [Le widget « Dernières discussions »](#le-widget--dernières-discussions)
 10. [Les flux](#les-flux)
-11. [Bon à savoir](#bon-à-savoir)
+11. [Les statistiques](#les-statistiques)
+12. [Bon à savoir](#bon-à-savoir)
 
 ## Ce qu'il faut avant de commencer
 
@@ -143,6 +144,22 @@ Ses réglages : le titre, le nombre de discussions affichées (**Limite**) et l'
 ## Les flux
 
 `/discussion/feed/atom` et `/discussion/feed/rss2` donnent les dernières discussions et les derniers commentaires des discussions. Ils ne fonctionnent que si le plugin est activé.
+
+## Les statistiques
+
+La page des catégories affiche le nombre de discussions, de commentaires et de membres du forum. Chaque catégorie y affiche aussi son nombre de discussions et de commentaires, comme la page d'une catégorie. Les sous-catégories sont comptées avec leur catégorie parente.
+
+Seuls les discussions et les commentaires publiés sont comptés. Les membres sont les utilisateurs actifs qui ont le droit de poster des discussions sur le blog (voir [Donner le droit de poster](#donner-le-droit-de-poster)).
+
+Pour un thème qui a ses propres gabarits, trois balises sont disponibles :
+
+| Balise | Contenu |
+|---|---|
+| `{{tpl:DiscussionEntriesCount}}` | Nombre de discussions |
+| `{{tpl:DiscussionCommentsCount}}` | Nombre de commentaires |
+| `{{tpl:DiscussionUsersCount}}` | Nombre de membres |
+
+Dans une boucle `<tpl:DiscussionCategories>` ou sur la page d'une catégorie, les deux premières comptent la catégorie en cours et ses sous-catégories ; ailleurs, tout le forum. L'attribut `root="1"` compte toujours tout le forum. Par défaut, seul le nombre s'affiche ; avec `count_only="0"`, un texte l'accompagne (« 3 discussions »), modifiable avec les attributs `none`, `one` et `more`.
 
 ## Bon à savoir
 
