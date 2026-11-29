@@ -27,6 +27,7 @@
       <tpl:Block name="main-content-header-feed"></tpl:Block>
       <tpl:Block name="main-content-header-desc">
             {{tpl:CategoryDescription}}
+            <p class="discussion-stats">{{tpl:DiscussionEntriesCount count_only="0"}}<tpl:SysIf comments_active="1">, {{tpl:DiscussionCommentsCount count_only="0"}}</tpl:SysIf></p>
         <tpl:CategoryIf has_entries="1">
           <div class="content-info__cat-desc">
           </div>
