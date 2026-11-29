@@ -1,3 +1,10 @@
+Discussion 1.23 - 2026.11.29
+===========================================================
+* [new] Add template tags DiscussionEntriesCount, DiscussionCommentsCount and DiscussionUsersCount
+* [fix] Include sub-categories comments in last comment of a category
+* [new] Show discussions statistics on categories pages
+* [docs] Add discussions statistics to the user guide
+
 Discussion 1.22.2 - 2026.11.15
 ===========================================================
 * [lang] Do not override core translations
