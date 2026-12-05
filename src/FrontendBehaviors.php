@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dotclear\Plugin\Discussion;
 
 use ArrayObject;
+use Throwable;
 use Dotclear\App;
 use Dotclear\Core\Frontend\Ctx;
 use Dotclear\Database\{ Cursor, MetaRecord };
@@ -306,7 +307,26 @@ class FrontendBehaviors
                     $cur = App::blog()->openCommentCursor();
                     $cur->setStrField('comment_content', $content);
 
-                    App::auth()->sudo(App::blog()->updComment(...), $comment_id, $cur);
+                    // The core checks all comment fields on update: keep the current ones
+                    foreach (['comment_author', 'comment_email', 'comment_site'] as $field) {
+                        if ($comment->strField($field) !== '') {
+                            $cur->setStrField($field, $comment->strField($field));
+                        }
+                    }
+                    $cur->setIntField('comment_status', $comment->intField('comment_status'));
+
+                    try {
+                        App::auth()->sudo(App::blog()->updComment(...), $comment_id, $cur);
+                    } catch (Throwable $throwable) {
+                        echo (new Para())
+                            ->class('error')
+                            ->items([
+                                (new Text('', Html::escapeHTML($throwable->getMessage()))),
+                            ])
+                            ->render();
+
+                        return;
+                    }
 
                     $url_scan = App::blog()->settings()->get('system')->getStr('url_scan', false);
                     $post_url = $post->getURL();
