@@ -442,14 +442,24 @@ class Core
     }
 
     /**
+     * Check if a post or a comment created at a given time can still be edited.
+     *
+     * The setting canedit_time is in minutes, 0 for no limit.
+     */
+    public static function isInEditTime(int $ts): bool
+    {
+        $canedit_time = My::settings()->getInt('canedit_time', false);
+
+        return $canedit_time <= 0 || ($ts + $canedit_time * 60) > time();
+    }
+
+    /**
      * Check if post can be edited from frontend.
      */
     public static function canEditPost(MetaRecord $post): bool
     {
         if (self::canEdit()) {
-            $post_ts      = $post->getTS();
-            $canedit_time = My::settings()->getInt('canedit_time', false);
-            if (($post_ts + $canedit_time) > time()) { // only on limited time
+            if (self::isInEditTime($post->getTS())) { // only on limited time
                 $cat_id = $post->intField('cat_id');
                 if (self::isDiscussionCategory($cat_id)) { // only on discussion
                     $post_id = $post->intField('post_id');
@@ -496,8 +506,7 @@ class Core
         }
 
         // only on limited time
-        $canedit_time = My::settings()->getInt('canedit_time', false);
-        if (($comment->getTS() + $canedit_time) <= time()) {
+        if (!self::isInEditTime($comment->getTS())) {
             return false;
         }
 
