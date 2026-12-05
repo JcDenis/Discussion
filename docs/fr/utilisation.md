@@ -39,7 +39,7 @@ Allez dans **Blog > Paramètres du blog**, puis ouvrez la section **Paramètres 
 * **Ajouter les permissions utilisateur lors de l'inscription** : un visiteur qui s'inscrit reçoit tout de suite le droit de poster.
 * **Publier les nouvelles discussions sans validation** : sinon les discussions arrivent « en attente » et vous devez les valider.
 * **Autoriser les utilisateurs à modifier leurs propres discussions** : voir [Modifier ses messages](#modifier-ses-messages).
-* **Limiter l'édition des discussions à un temps donné en minutes** : 0 pour ne pas limiter.
+* **Limiter l'édition des discussions à un temps donné en minutes** : de 1 à 60 minutes après la création du message (discussion ou commentaire), ou 0 pour ne pas limiter.
 * **Ouvrir les commentaires de discussions aux utilisateurs non enregistrés** : les visiteurs sans compte peuvent répondre.
 * **Limiter les discussions aux sous-catégories de** : choisit la catégorie « racine » du forum.
 * **Préfixe à ajouter sur les titres de billets résolus** : par exemple `[Résolu]` ou `✓`.

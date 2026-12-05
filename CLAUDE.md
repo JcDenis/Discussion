@@ -31,13 +31,18 @@ Required Dotclear and PHP versions: see `_define.php`.
 * `js/`: `frontend-comment.js`, `frontend-post.js`.
 * `default-templates/`: public templates.
 * Widgets: `lastdiscussions`.
-* Behaviors used: `initWidgets`, `adminBlogPreferencesFormV2`, `adminBeforeBlogSettingsUpdate`, `initCommentsWikibar`, `urlHandlerBeforeGetData`, `publicHeadContent`, `publicEntryBeforeContent`, `publicEntryAfterContent`, `publicPostBeforeGetPosts`, `publicCommentBeforeContent`, `publicCommentFormAfterContent`, `publicAfterCommentCreate`, `publicBreadcrumb`, `publicCategoryBeforeGetCategories`, `coreBlogAfterTriggerComments`.
+* Behaviors used: `initWidgets`, `adminBlogPreferencesFormV2`, `adminBeforeBlogSettingsUpdate`, `initCommentsWikibar`, `urlHandlerBeforeGetData`, `publicHeadContent`, `publicEntryBeforeContent`, `publicEntryAfterContent`, `publicPostBeforeGetPosts`, `publicCommentBeforeContent`, `publicCommentFormAfterContent`, `publicAfterCommentCreate`, `publicBreadcrumb`, `publicCategoryBeforeGetCategories`, `coreBlogAfterTriggerComments`, `coreAfterCommentCreate`.
+* Post metas: `Discussionpost` (resolver comment ID), `Discussioncomment` (`<comment_id>:<user_id>`, the logged in user who created a comment, as comments have no meta).
 * Requires FrontendSession and legacyMarkdown (`requires` in `_define.php`), commentsWikibar is optional.
 
 ## Pitfalls
 
 * CI installs FrontendSession, commentsWikibar, legacyMarkdown from the author's repositories, then from franck-paul's.
 * legacyMarkdown is required (discussions are stored in Markdown). commentsWikibar is optional (edition only): check `App::plugins()->moduleExists('commentsWikibar')` before using its classes or settings, and keep it out of `requires`.
+
+* Frontend edition: `canedit_time` is in minutes, 0 for no limit (`Core::isInEditTime()`). Content admins edit comments without time limit.
+* `Blog::updComment()` checks every comment field (author name required): an update cursor must carry the current author, email, site and status, not only the content.
+* Local tests: legacyMarkdown 12 requires TemplateHelper, and its libraries are git submodules (`libs/`).
 
 ## Testing
 
