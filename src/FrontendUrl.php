@@ -289,7 +289,7 @@ class FrontendUrl
     public static function loadFormater(): void
     {
         // init wiki transform
-        if (App::filter()->wiki() === null) {
+        if (!App::filter()->wiki() instanceof WikiToHtml) {
             App::filter()->initWikiPost();
         }
 
