@@ -46,6 +46,7 @@ class Prepend
         if (My::settings()->getBool('active', false)) {
             App::behavior()->addBehaviors([
                 'coreBlogAfterTriggerComments' => Core::coreBlogAfterTriggerComments(...),
+                'coreAfterCommentCreate'       => Core::coreAfterCommentCreate(...),
             ]);
         }
 

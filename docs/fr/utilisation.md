@@ -120,13 +120,15 @@ Le site public ne propose pas de bouton pour rouvrir une discussion.
 
 Si la modification est autorisée, l'auteur voit un bouton **Modifier** sous sa discussion, et sous ses propres commentaires. Les administrateurs de contenu peuvent modifier tous les messages.
 
+Seuls les membres connectés peuvent modifier un commentaire, et seulement ceux qu'ils ont écrits en étant connectés. Un commentaire écrit sans être connecté ne peut être modifié que par un administrateur de contenu.
+
 ![Modifier une discussion](img/modifier-discussion.png)
 
 Le texte s'ouvre dans la barre d'outils. Cliquez sur **Mettre à jour** pour enregistrer ou **Annuler**.
 
 La modification est possible :
 
-* seulement pendant le délai réglé, compté depuis la création du message ;
+* seulement pendant le délai réglé, compté depuis la création du message (les administrateurs de contenu peuvent modifier un commentaire sans limite de temps) ;
 * seulement tant que la discussion n'est pas résolue.
 
 ## Le widget « Dernières discussions »

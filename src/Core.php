@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dotclear\Plugin\Discussion;
 
 use Dotclear\App;
+use Dotclear\Database\Cursor;
 use Dotclear\Database\MetaRecord;
 use Dotclear\Database\Statement\JoinStatement;
 use Dotclear\Database\Statement\SelectStatement;
@@ -13,6 +14,7 @@ use Dotclear\Exception\PreconditionException;
 use Dotclear\Helper\Date;
 use Dotclear\Helper\Html\Form\Option;
 use Dotclear\Helper\Html\Html;
+use Dotclear\Interface\Core\BlogInterface;
 
 /**
  * @brief       Discussion core class.
@@ -470,31 +472,110 @@ class Core
 
     /**
      * Check if comment can be edited from frontend.
+     *
+     * Content admins can edit every comment, without time limit.
+     * Other users can only edit, on limited time, the comments they created while logged in.
      */
     public static function canEditComment(MetaRecord $post, MetaRecord $comment): bool
     {
-        if (self::canEdit()) {
-            $comment_ts   = $comment->getTS();
-            $canedit_time = My::settings()->getInt('canedit_time', false);
-            if (($comment_ts + $canedit_time) > time()) { // only on limited time
-                $cat_id = $post->intField('cat_id');
-                if (self::isDiscussionCategory($cat_id)) { // only on discussion
-                    $post_id = $post->intField('post_id');
-                    if (self::getPostResolver($post_id)->isEmpty()) { // only if not resolved
-                        // only if admin or post author
-                        if (App::auth()->check(App::auth()::PERMISSION_CONTENT_ADMIN, App::blog()->id())) {
-                            return true;
-                        }
+        $user_id = App::auth()->userID();
+        $cat_id  = $post->intField('cat_id');
+        $post_id = $post->intField('post_id');
 
-                        $user_id = $comment->strField('author');
-
-                        return $user_id !== '' && App::auth()->userID() === $user_id;
-                    }
-                }
-            }
+        if (!self::canEdit()                                // only if edition is allowed
+            || $user_id === ''                              // only for logged in users
+            || !self::isDiscussionCategory($cat_id)         // only on discussion
+            || !self::getPostResolver($post_id)->isEmpty()  // only if not resolved
+        ) {
+            return false;
         }
 
-        return false;
+        // content admin, without time limit
+        if (App::auth()->check(App::auth()::PERMISSION_CONTENT_ADMIN, App::blog()->id())) {
+            return true;
+        }
+
+        // only on limited time
+        $canedit_time = My::settings()->getInt('canedit_time', false);
+        if (($comment->getTS() + $canedit_time) <= time()) {
+            return false;
+        }
+
+        // only comment author
+        return self::isCommentAuthor($post_id, $comment->intField('comment_id'), $user_id);
+    }
+
+    /**
+     * Check if a user created a comment while logged in.
+     *
+     * @see     self::coreAfterCommentCreate()
+     */
+    public static function isCommentAuthor(int $post_id, int $comment_id, string $user_id): bool
+    {
+        if ($post_id === 0 || $comment_id === 0 || $user_id === '') {
+            return false;
+        }
+
+        return App::meta()->getMetadata([
+            'meta_type' => self::getCommentMetaType(),
+            'post_id'   => $post_id,
+            'meta_id'   => self::getCommentMetaId($comment_id, $user_id),
+        ], true)->cardinal() > 0;
+    }
+
+    /**
+     * Keep the logged in user who created a comment on a discussion.
+     *
+     * Comments have no meta, the author is stored as a post meta
+     * with the value "<comment_id>:<user_id>".
+     */
+    public static function coreAfterCommentCreate(BlogInterface $blog, Cursor $cur): void
+    {
+        $post_id    = $cur->intField('post_id');
+        $comment_id = $cur->intField('comment_id');
+        if ($post_id === 0 || $comment_id === 0) {
+            return;
+        }
+
+        $rs = App::blog()->getPosts(['post_id' => $post_id, 'no_content' => true, 'limit' => 1]);
+        if ($rs->isEmpty() || !self::isDiscussionCategory($rs->intField('cat_id'))) {
+            return;
+        }
+
+        // A comment ID is reused if the last comment was deleted: remove its old author
+        $stale = [];
+        $meta  = App::meta()->getMetadata(['meta_type' => self::getCommentMetaType(), 'post_id' => $post_id]);
+        while ($meta->fetch()) {
+            $meta_id = $meta->strField('meta_id');
+            if (str_starts_with($meta_id, $comment_id . ':')) {
+                $stale[] = $meta_id;
+            }
+        }
+        foreach ($stale as $meta_id) {
+            App::auth()->sudo(App::meta()->delPostMeta(...), $post_id, self::getCommentMetaType(), $meta_id);
+        }
+
+        // Only comments created from frontend by a logged in user
+        $user_id = App::auth()->userID();
+        if (App::task()->checkContext('FRONTEND') && $user_id !== '') {
+            App::auth()->sudo(App::meta()->setPostMeta(...), $post_id, self::getCommentMetaType(), self::getCommentMetaId($comment_id, $user_id));
+        }
+    }
+
+    /**
+     * Get meta type of comments authors.
+     */
+    private static function getCommentMetaType(): string
+    {
+        return My::id() . 'comment';
+    }
+
+    /**
+     * Get meta ID of a comment author.
+     */
+    private static function getCommentMetaId(int $comment_id, string $user_id): string
+    {
+        return $comment_id . ':' . $user_id;
     }
 
     /**
