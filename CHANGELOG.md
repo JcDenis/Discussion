@@ -1,3 +1,11 @@
+Discussion 1.24 - 2026.12.05
+===========================================================
+* Use cardinal() on counting requests
+* [fix] Save comment edition from frontend (keep author, email, site and status)
+* [fix] Let users edit their own comments from frontend, content admins without time limit
+* [fix] Edition time limit is in minutes, 0 for no limit
+* [refactor] Apply Rector suggestions
+
 Discussion 1.23 - 2026.11.29
 ===========================================================
 * [new] Add template tags DiscussionEntriesCount, DiscussionCommentsCount and DiscussionUsersCount
