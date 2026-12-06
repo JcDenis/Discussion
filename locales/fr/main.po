@@ -163,7 +163,7 @@ msgstr "Modifier mon commentaire"
 
 #: src/FrontendBehaviors.php:392
 msgid "Comment successfully updated"
-msgstr "Commentaire mise à jour avec succès"
+msgstr "Commentaire mis à jour avec succès"
 
 #: src/FrontendBehaviors.php:409
 msgid "Mark discussion as resolved"
