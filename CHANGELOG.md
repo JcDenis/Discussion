@@ -1,6 +1,5 @@
 Discussion 1.25 - 2026.12.14
 ===========================================================
-* typo
 * [fix] Do not load commentsWikibar scripts twice, add fields with its behavior commentsWikibarFields (9.3+)
 
 Discussion 1.24 - 2026.12.05
