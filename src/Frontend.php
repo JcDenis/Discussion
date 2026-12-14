@@ -60,6 +60,7 @@ class Frontend
         App::behavior()->addBehaviors([
             'initWidgets'                       => Widgets::initWidgets(...),
             'initCommentsWikibar'               => FrontendBehaviors::initCommentsWikibar(...),
+            'commentsWikibarFields'             => FrontendBehaviors::commentsWikibarFields(...),
             'urlHandlerBeforeGetData'           => FrontendBehaviors::urlHandlerBeforeGetData(...),
             'publicHeadContent'                 => FrontendBehaviors::publicHeadContent(...),
             'publicEntryBeforeContent'          => FrontendBehaviors::publicEntryBeforeContent(...),

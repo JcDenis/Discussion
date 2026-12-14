@@ -12,8 +12,6 @@ use Dotclear\Database\{ Cursor, MetaRecord };
 use Dotclear\Helper\Html\Form\{ Checkbox, Div, Form, Hidden, Label, Li, Link, Para, Submit, Text, Textarea, Ul };
 use Dotclear\Helper\Html\{ Html};
 use Dotclear\Helper\Network\Http;
-use Dotclear\Plugin\commentsWikibar\My as Wikibar;
-use Dotclear\Plugin\commentsWikibar\FrontendBehaviors as WikibarHelper;
 use Dotclear\Plugin\legacyMarkdown\Helper as Markdown;
 use Dotclear\Plugin\FrontendSession\{ CommentOptions, FrontendSessionProfil };
 
@@ -57,7 +55,7 @@ class FrontendBehaviors
     }
 
     /**
-     * Load JS and CSS and add wiki bar to post form.
+     * Load JS and CSS.
      */
     public static function publicHeadContent(): void
     {
@@ -90,16 +88,19 @@ class FrontendBehaviors
                     'syntax'        => $syntax,
                 ]);
         }
+    }
 
-        // edit
-        if (!App::plugins()->moduleExists('commentsWikibar')
-            || !Wikibar::settings()->getBool('active', false)
-            || !App::url()->isType(['post', My::id()])
-        ) {
-            return;
+    /**
+     * Add discussion edition fields to wiki bar (commentsWikibar 9.3+).
+     *
+     * @param   ArrayObject<int, string>    $fields
+     */
+    public static function commentsWikibarFields(ArrayObject $fields): void
+    {
+        if (App::url()->isType(['post', My::id()])) {
+            $fields->append('discussion_content');
+            $fields->append('discussion_comment_content');
         }
-
-        WikibarHelper::publicHeadContentHelper(empty($_POST['FrontendSessioncomment']) ? 'discussion_content' : 'discussion_comment_content');
     }
 
     /**
