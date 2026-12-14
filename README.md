@@ -23,7 +23,7 @@ A [user guide in French](https://github.com/JcDenis/Discussion/blob/master/docs/
 
 Better with these plugins :
 
-* Plugins commentsWikibar, legacyMarkdown, ReadingTracking
+* Plugins commentsWikibar 9.3+, legacyMarkdown, ReadingTracking
 
 ## USAGE
 

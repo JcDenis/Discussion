@@ -31,9 +31,9 @@ Required Dotclear and PHP versions: see `_define.php`.
 * `js/`: `frontend-comment.js`, `frontend-post.js`.
 * `default-templates/`: public templates.
 * Widgets: `lastdiscussions`.
-* Behaviors used: `initWidgets`, `adminBlogPreferencesFormV2`, `adminBeforeBlogSettingsUpdate`, `initCommentsWikibar`, `urlHandlerBeforeGetData`, `publicHeadContent`, `publicEntryBeforeContent`, `publicEntryAfterContent`, `publicPostBeforeGetPosts`, `publicCommentBeforeContent`, `publicCommentFormAfterContent`, `publicAfterCommentCreate`, `publicBreadcrumb`, `publicCategoryBeforeGetCategories`, `coreBlogAfterTriggerComments`, `coreAfterCommentCreate`.
+* Behaviors used: `initWidgets`, `adminBlogPreferencesFormV2`, `adminBeforeBlogSettingsUpdate`, `initCommentsWikibar`, `commentsWikibarFields`, `urlHandlerBeforeGetData`, `publicHeadContent`, `publicEntryBeforeContent`, `publicEntryAfterContent`, `publicPostBeforeGetPosts`, `publicCommentBeforeContent`, `publicCommentFormAfterContent`, `publicAfterCommentCreate`, `publicBreadcrumb`, `publicCategoryBeforeGetCategories`, `coreBlogAfterTriggerComments`, `coreAfterCommentCreate`.
 * Post metas: `Discussionpost` (resolver comment ID), `Discussioncomment` (`<comment_id>:<user_id>`, the logged in user who created a comment, as comments have no meta).
-* Requires FrontendSession and legacyMarkdown (`requires` in `_define.php`), commentsWikibar is optional.
+* Requires FrontendSession and legacyMarkdown (`requires` in `_define.php`), commentsWikibar 9.3+ is optional (edition fields added with its behavior `commentsWikibarFields`).
 
 ## Pitfalls
 

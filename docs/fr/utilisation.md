@@ -25,7 +25,7 @@ Discussion s'appuie sur d'autres plugins :
 
 * **FrontendSession** (obligatoire) : il gère la connexion des visiteurs sur le site public. Activez-le d'abord.
 * **Markdown syntax** (_legacyMarkdown_, obligatoire) : les discussions sont écrites en Markdown.
-* **commentsWikibar** (facultatif) : il ajoute la barre d'outils dans les formulaires. Sans lui, la modification des messages n'est pas possible.
+* **commentsWikibar** 9.3 ou plus récent (facultatif) : il ajoute la barre d'outils dans les formulaires. Sans lui, la modification des messages n'est pas possible.
 
 Le plugin fonctionne avec tous les thèmes : ses pages utilisent toujours ses propres gabarits et sa feuille de style.
 
